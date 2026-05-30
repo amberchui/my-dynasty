@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的王朝：明清帝王誌</title>
+<style>
+:root {
+--primary-color: #8b1e0f;
+--bg-color: #f7f5f0;
+--card-bg: #ffffff;
+--text-color: #333;
+}
+body {
+font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+background-color: var(--bg-color);
+color: var(--text-color);
+margin: 0;
+padding: 20px;
+line-height: 1.6;
+}
+.container {
+max-width: 850px;
+margin: 0 auto;
+background: var(--card-bg);
+padding: 35px;
+border-radius: 12px;
+box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+border: 1px solid #d1c7bd;
+}
+h1, h2, h3 {
+text-align: center;
+color: var(--primary-color);
+}
+.intro-text {
+background: #eae5da;
+padding: 20px;
+border-radius: 8px;
+margin-bottom: 25px;
+border: 1px solid #d1c7bd;
+font-size: 15px;
+}
+/* 核心國家數值狀態欄 */
+.status-bar {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 15px;
+margin-bottom: 30px;
+background: #fdfaf4;
+padding: 15px;
+border-radius: 8px;
+border: 1px solid #cbd5e1;
+}
+.status-item {
+text-align: center;
+font-weight: bold;
+font-size: 15px;
+}
+.status-value {
+font-size: 24px;
+color: var(--primary-color);
+display: block;
+margin-top: 5px;
+}
+/* 遊戲螢幕切換 */
+.game-screen {
+display: none;
+}
+.active {
+display: block;
+}
+.event-card {
+border: 2px solid #8b1e0f;
+padding: 25px;
+border-radius: 8px;
+margin-bottom: 20px;
+background: #fffdf9;
+}
+.btn {
+display: block;
+width: 100%;
+padding: 15px;
+margin: 12px 0;
+background-color: var(--primary-color);
+color: white;
+border: none;
+border-radius: 6px;
+font-size: 16px;
+font-weight: bold;
+cursor: pointer;
+transition: 0.3s;
+text-align: left;
+line-height: 1.5;
+}
+.btn:hover {
+background-color: #a32313;
+}
+.feedback {
+margin-top: 15px;
+padding: 20px;
+background: #f1f8e9;
+border-left: 5px solid #558b2f;
+border-radius: 4px;
+font-size: 15px;
+line-height: 1.6;
+display: none;
+}
+input[type="text"] {
+width: 96%;
+padding: 12px;
+margin-top: 5px;
+font-size: 16px;
+border: 1px solid #ccc;
+border-radius: 6px;
+}
+.leaderboard-table {
+width: 100%;
+border-collapse: collapse;
+margin-top: 15px;
+}
+.leaderboard-table th, .leaderboard-table td {
+border: 1px solid #ddd;
+padding: 12px;
+text-align: center;
+}
+.leaderboard-table th {
+background-color: var(--primary-color);
+color: white;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>👑 我的王朝：明清帝王誌 👑</h1>
+
+<div id="statusBar" class="status-bar" style="display: none;">
+<div class="status-item">🔒 君主集權<span id="valPower" class="status-value">50</span></div>
+<div class="status-item">🌾 地方民心<span id="valPopularity" class="status-value">50</span></div>
+<div class="status-item">⚙️ 朝政效率<span id="valEfficiency" class="status-value">50</span></div>
+</div>
+
+<div id="startScreen" class="game-screen active">
+<div class="intro-text">
+<strong>【大賽最高旨意】</strong><br>
+諸位同學，歡迎登基。你將扮演明清兩代的<b>【最高統治者（皇帝）】</b>。在你的任期內，地方知府、中樞內閣與秘密特務將會源源不斷地呈上各類棘手的官場情節與密摺。<br><br>
+作為執掌天下的最高決策者，你的每一個御批，都將實時重塑國家的政局命脈。史書最終會如何記載你的統治？你能否擊敗其他競爭者，成為名留青史的「千古一帝」？大賽正式開啟，請審慎作出你的帝王抉擇。
+</div>
+
+<h2>—— 聯賽登入 ——</h2>
+<div style="margin: 20px 0;">
+<label style="font-weight: bold; color: #444;">請輸入你的班級、學號及姓名（例：4A(12)_陳大文）：</label>
+<input type="text" id="playerName" placeholder="例如：4A(12)_陳大文">
+</div>
+<button class="btn" style="text-align:center;" onclick="startGame()">登基為帝，御臨太和殿</button>
+
+<h3>🏆 歷任帝王聯賽最高分榜</h3>
+<table class="leaderboard-table">
+<thead>
+<tr><th>名次</th><th>班級姓名</th><th>最終王朝總分</th><th>史書最終考成評語</th></tr>
+</thead>
+<tbody id="startLeaderboard">
+<tr><td>1</td><td>4A(03)_歷史學霸</td><td>275</td><td>長治久安之君</td></tr>
+<tr><td>2</td><td>4B(21)_文史精英</td><td>190</td><td>守成專制之主</td></tr>
+</tbody>
+</table>
+</div>
+
+<div id="gameScreen" class="game-screen">
+<h3 id="eventProgress" style="color: #666; font-size: 14px;">—— 皇帝御批 ——</h3>
+<div class="event-card">
+<h2 id="eventTitle" style="margin-top: 0; text-align: left;">事件加載中</h2>
+<p id="eventDesc" style="font-size: 16px; color: #444; line-height: 1.6;">事件詳細描述...</p>
+</div>
+<div id="choicesContainer"></div>
+
+<div id="feedbackBox" class="feedback"></div>
+<button id="nextBtn" class="btn" style="display:none; background-color:#333; text-align:center;" onclick="nextEvent()">准奏，審閱下一密折</button>
+</div>
+
+<div id="endScreen" class="game-screen">
+<h2>—— 史書考成：王朝終局結算 ——</h2>
+<p id="endGameMsg" style="font-size: 20px; text-align: center; font-weight: bold; color: var(--primary-color); margin: 25px 0;"></p>
+
+<div style="background: #fdfaf4; padding: 25px; border-radius: 8px; margin: 20px 0; border: 1px solid #c8b9a6;">
+<h3 style="margin-top:0; color:#8b1e0f;">📊 你的王朝終局國力指標：</h3>
+<p>🔒 君主中央集權：<span id="finalPower" style="font-weight:bold; font-size: 18px;">0</span> / 100</p>
+<p>🌾 地方民心口碑：<span id="finalPopularity" style="font-weight:bold; font-size: 18px;">0</span> / 100</p>
+<p>⚙️ 中樞朝政效率：<span id="finalEfficiency" style="font-weight:bold; font-size: 18px;">0</span> / 100</p>
+<hr style="border: 0; border-top: 1px solid #c8b9a6;">
+<h2 style="color:var(--primary-color); text-align:center; margin-bottom:0;">👑 王朝聯賽最終得分：<span id="finalScore" style="font-size:36px;">0</span></h2>
+<p style="font-size:13px; color:#666; text-align:center; margin-top:5px;">（計分規則：集權 + 民心 + 效率 之總和。若集權或民心歸零則直接亡國。）</p>
+</div>
+
+<p style="color:blue; font-weight:bold; text-align:center;">💡 提示：請將此畫面截圖並上傳至 Teams / Classroom 以登記大賽分數！</p>
+<button class="btn" style="text-align:center;" onclick="restartGame()">重新登基（再次挑戰）</button>
+</div>
+</div>
+
+<script>
+// 7大歷史情景：精準對應明清內閣、軍機處、密摺、廷寄上諭、特務、文字獄考點
+const events = [
+{
+era: "【明太祖時期：君主集權之始】",
+title: "事件一：災民圍衙與擅動官倉",
+desc: "你已藉由胡惟庸案廢除了丞相制度與中書省。今日，地方錦衣衛密探與地方知府同時呈報：治下遭遇大水災，數萬饑民正圍堵府衙。該知府在『未奉中央旨意』的情況下，擅自打開官倉放糧以安撫民心。作為實行專制的明太祖，你決定：",
+choices: [
+{
+text: "【處置】嚴懲知府！未經中央請旨擅動官倉乃是無視天子集權。改派軍隊前往地方強制彈壓，一切依常規公文重新核查賑災。",
+power: 25, popularity: -25, efficiency: -5,
+fb: "<b>故事後果與考點分析：</b> 你維護了明初『廢相後不許臣下擅權』的帝王威嚴，<b>君主集權度大幅飆升！</b> 然而，朝廷軍隊驅散饑民，地方怨氣沖天，<b>地方民心出現暴跌。</b> 學生從中體會到過度追求集權對民間造成的創傷。"
+},
+{
+text: "【處置】體諒知府是為了救活百姓，下旨『暫不追究』其先斬後奏之罪，准其繼續赈災，並下令六部追查剋扣賑糧之貪官。",
+power: -20, popularity: 20, efficiency: 5,
+fb: "<b>故事後果與考點分析：</b> 災民得到糧食，地方政局迅速穩定，<b>地方民心顯著回升！</b> 但此舉口子一開，地方官員見『未奉旨擅動』不受懲罰，中央對地方的絕對控制力有所鬆動，<b>君主集權數值因而下降。</b>"
+}
+]
+},
+{
+era: "【明太祖時期：特務政治與監視】",
+title: "事件二：百官結黨疑雲與司法審判",
+desc: "廢相之後你親理朝政，深感工作量暴增，同時對開國功臣極度不信任。今日常規司法部門（三法司）回報並無官員結黨證據，但你心中多疑，總覺得大臣在私底下密謀不軌。為了徹底刺探百官，你決定：",
+choices: [
+{
+text: "【處置】設立專屬君主的非正規特務機構——『錦衣衛』！賦予其巡察、緝捕與私設『詔獄』審訊的特權，徹底繞過正規司法體制。",
+power: 30, popularity: -25, efficiency: 5,
+fb: "<b>故事後果與考點分析：</b> 錦衣衛特務無孔不入，百官在私宅的言行皆被刺探。雖然你藉此發動大案（如藍玉案等）消除了心頭大患，<b>中央集權推向高潮</b>，但這造成人人自危，嚴重破壞法治，<b>地方民心與朝臣士氣暴跌。</b>"
+},
+{
+text: "【處置】不允許非正規特務插手，改為重用常規監察體制，由都察院監察御史與六科給事中分科監察六部官員。",
+power: -15, popularity: 15, efficiency: -5,
+fb: "<b>故事後果與考點分析：</b> 科道官員各司其職，維持了基本法治與正常政治風氣，<b>民心與百官清譽上升。</b> 然而，正規體制講求程序，辦事速度較慢，無法滿足你極端專制與快速清除異己的慾望，簡化了監視網，<b>君主集權度下降。</b>"
+}
+]
+},
+{
+era: "【明成祖時期：君主集權之強化】",
+title: "事件三：內閣設立與『票擬』權力劃分",
+desc: "你（明成祖）因發動『靖難之變』奪得帝位，篡逆得位導致人心不附。同時廢相後政務繁重，你每天疲於奔命。為了建立輔助機構，你招納翰林院官員入文淵閣充當秘書顧問，創立『內閣制度』。今日內閣送來大批地方奏摺，你決定如何劃分權力？",
+choices: [
+{
+text: "【處置】嚴格限制內閣權力！內閣大學士官秩僅為正五品，只許『侍左右，備顧問』，不得專制百官，決策全由皇帝乾綱獨斷。",
+power: 25, popularity: 0, efficiency: -20,
+fb: "<b>故事後果與考點分析：</b> 內閣被嚴格限制在皇帝私人秘書機關的角色，無力制衡皇權，<b>君主集權極為穩固</b>。但這意味著所有大政仍需皇帝親力親為，國家體制辦事效率因皇帝一人之精力有限而<b>大幅下降。</b>"
+},
+{
+text: "【處置】允許閣臣參預機務，給予內閣『票擬』權，讓閣臣用墨筆在奏章上起草初步批答意見，再由皇帝用紅筆『批紅』決定。",
+power: -15, popularity: 10, efficiency: 25,
+fb: "<b>故事後果與考點分析：</b> 內閣權力增加，初步篩選並提出了治理建議，中樞辦事效率<b>大幅提升！</b> 但閣臣擁有了參預大政的實權，首輔表面上儼如秦漢宰相，已實質上分享了部分決策權，<b>皇權的絕對專制略受制衡</b>。"
+}
+]
+},
+{
+era: "【明代中後期：君主昏庸與大權旁落】",
+title: "事件四：長居深宮與太監代筆『批紅』",
+desc: "成祖以後，多代君主長於深宮，不願與嚴肅的內閣大臣見面。今日新皇（明英宗以後）荒怠朝政，嫌審閱內閣『票擬』太過麻煩。身邊的司禮監太監提議代皇帝傳遞文書、協助處理政務。你決定：",
+choices: [
+{
+text: "【處置】圖一時享樂，重用身邊太監，設立東廠，並將極其重要的『批紅權』和文書處理交託予司禮監太監代辦。",
+power: -30, popularity: -25, efficiency: 10,
+fb: "<b>故事後果與考點分析：</b> 皇帝長於深宮，不與閣臣見面，文書皆賴太監傳遞。這導致太監得以竊取皇權，<b>觸發了明代中後期畸形的『宦官干政』（如魏忠賢）</b>！太監與特務東廠勾結，朝政腐敗，<b>君主集權度與地方民心暴跌。</b>"
+},
+{
+text: "【處置】拒絕太監干政，強忍疲憊親自審閱內閣票擬，並打破深宮隔閡，傳召內閣首輔大臣面談，維持君臣體制。",
+power: 20, popularity: 15, efficiency: -5,
+fb: "<b>故事後果與考點分析：</b> 皇帝親政，內閣大學士得以正常發揮輔弼作用，阻止了太監竊權的機會，<b>國家君主集權與地方民心顯著穩固。</b> 學生從中明白：明代集權體制一旦缺少君主躬親，極易演變成大權旁落的悲劇。"
+}
+]
+},
+{
+era: "【清初雍正時期：中樞權力之頂峰】",
+title: "事件五：西北用兵與軍機處的設立",
+desc: "王朝更替進入清代。雍正年間，西北對準噶爾戰事頻繁，軍政大事要求極高。然而原有的中樞內閣體制地處外朝、體制臃腫，容易洩密且效率低下。同時，滿族傳統的『議政王大臣會議』權力極大，嚴重制衡皇權。你（雍正帝）決定：",
+choices: [
+{
+text: "【處置】在隆宗門內設立『軍機處』，挑選親信滿漢大臣任軍機大臣。軍機大臣完全無決策權，只能『跪受筆錄』，隨即密封傳達皇帝旨意。",
+power: 35, popularity: 0, efficiency: 30,
+fb: "<b>故事後果與考點分析：</b> 完美決策！軍機處具有『簡、速、密』的特點，完全架空了議政王大臣會議，使內閣流於形式。一切施政皆由皇帝專斷，<b>清代君主集權達到了中國歷史的空前頂峰！朝政與軍事效率暴增</b>。"
+},
+{
+text: "【處置】不增設新機構，依然依賴傳統內閣傳遞軍事公文，並交由議政王大臣會議集體討論西北軍務。",
+power: -20, popularity: 5, efficiency: -15,
+fb: "<b>故事後果與考點分析：</b> 議政王大臣會議由滿族貴族把持，皇權受到極大制衡。常規體制辦事臃腫、容易洩密，導致西北戰事延誤，<b>君主集權度與中樞效率大幅下降。</b>"
+}
+]
+},
+{
+era: "【清初雍正時期：秘密監控政治】",
+title: "事件六：地方官僚勾結與密摺、廷寄制度",
+desc: "你（雍正帝）為了無時無刻暗中監控全國官僚，打算繞過常規由內閣層層轉遞、公開拆閱的『通政司』公文體制。地方知府此時正準備呈報一封涉及高層官員貪腐的機密報告，你決定建立何種奏事制度？",
+choices: [
+{
+text: "【處置】推行『密摺制度』！容許地方官員直接進呈由其親自書寫、封鎖的密摺，由皇帝親自拆閱。批示後，不經內閣，由軍機處通過『廷寄』方式秘密發回，直接傳達『上諭』給地方官員。",
+power: 30, popularity: -10, efficiency: 25,
+fb: "<b>故事後果與考點分析：</b> 密摺與廷寄制度建立了最高效的秘密政治網絡。官員們互不知道誰在打小報告，人人驚恐盡忠，<b>君主集權與朝政效率極高</b>。但這導致官場人人猜忌，恐怖統治延伸至地方，<b>地方民心略受壓抑。</b>"
+},
+{
+text: "【處置】要求地方知府依照大清舊制，將公文寫成『題本』，層層經過地方督撫、朝廷內閣拆閱、擬簽後，再呈遞御前。",
+power: -20, popularity: 15, efficiency: -15,
+fb: "<b>故事後果與考點分析：</b> 恢復傳統的文書制度，官場回復公開透明，地方官僚壓力減輕，<b>民心口碑有所上升。</b> 然而，機密報告在層層轉遞中被內閣與貪官同僚提前截獲，皇帝完全被蒙在鼓裡，<b>君主集權與朝政效率大受打擊</b>。"
+}
+]
+},
+{
+era: "【清代高壓統治：思想與文化控制】",
+title: "事件七：反清思想起伏與文字獄災禍",
+desc: "滿清作為少數民族入主中原，各地漢人的『反清復明』活動此起彼伏。今日軍機處與密探呈報：地方知府在上報卷宗時，發現有漢人學者在詩詞中寫道『清風不識字，何必亂翻書』。有人匿名舉報其影射、譏刺滿清統治，地方知府懇請皇上定奪。你決定：",
+choices: [
+{
+text: "【處置】厲行文化高壓！大興『文字獄』，將該學者及株連者嚴厲處死、抄家。同時藉由編纂大型叢書（如四庫全書）大規模清查並銷毀全國『禁書』，禁錮漢人思想。",
+power: 25, popularity: -35, efficiency: 5,
+fb: "<b>故事後果與考點分析：</b> 康雍乾三代大興文字獄。這種極端殘酷的思想箝制雖然沉重打擊了漢人的反清思想，穩固了異族集權統治，<b>君主集權大幅上升！</b> 但這嚴重禁錮了知識份子的思想，摧殘了中國文化，<b>地方民心與口碑出現毀滅性暴跌。</b>"
+},
+{
+text: "【處置】採取懷柔政策，認為這只是普通的文學著作，不予追究；並鼓勵漢人學者入朝為官，實行滿漢一家。",
+power: -20, popularity: 25, efficiency: -5,
+fb: "<b>故事後果與考點分析：</b> 漢族文人與民間百姓聽聞皇上如此開明，無不感念皇恩浩蕩，<b>地方民心大幅回升！</b> 但清初面對起伏不定的叛亂，採取寬鬆政策導致各地反清思想暗流再度活躍，中央對漢人的思想絕對控制力削弱，<b>君主集權度下降。</b>"
+}
+]
+}
+];
+
+let currentEventIndex = 0;
+let stats = { finance: 50, popularity: 50, power: 50, defense: 50 }; // JS內部保留結構，但只顯示和計算三項
+let pName = "";
+
+function startGame() {
+pName = document.getElementById('playerName').value.trim();
+if (!pName) {
+alert("請輸入你的班級與姓名，方可登基並登記聯賽考成！");
+return;
+}
+document.getElementById('startScreen').classList.remove('active');
+document.getElementById('gameScreen').classList.add('active');
+document.getElementById('statusBar').style.display = 'grid';
+currentEventIndex = 0;
+stats = { power: 50, popularity: 50, efficiency: 50 };
+updateUI();
+loadEvent();
+}
+
+function updateUI() {
+document.getElementById('valPower').innerText = stats.power;
+document.getElementById('valPopularity').innerText = stats.popularity;
+document.getElementById('valEfficiency').innerText = stats.efficiency;
+}
+
+function loadEvent() {
+document.getElementById('feedbackBox').style.display = 'none';
+document.getElementById('nextBtn').style.display = 'none';
+
+let ev = events[currentEventIndex];
+document.getElementById('eventProgress').innerText = `—— ${ev.era} 第 ${currentEventIndex + 1} 關（共 ${events.length} 關） ——`;
+document.getElementById('eventTitle').innerText = ev.title;
+document.getElementById('eventDesc').innerText = ev.desc;
+
+let choicesHtml = "";
+ev.choices.forEach((c, idx) => {
+choicesHtml += `<button class="btn" onclick="makeChoice(${idx})">${c.text}</button>`;
+});
+document.getElementById('choicesContainer').innerHTML = choicesHtml;
+}
+
+function makeChoice(idx) {
+let choice = events[currentEventIndex].choices[idx];
+
+// 計算數值變動
+stats.power = Math.max(0, Math.min(100, stats.power + choice.power));
+stats.popularity = Math.max(0, Math.min(100, stats.popularity + choice.popularity));
+stats.efficiency = Math.max(0, Math.min(100, stats.efficiency + choice.efficiency));
+
+updateUI();
+
+// 故事化即時後果呈現
+let fbBox = document.getElementById('feedbackBox');
+fbBox.innerHTML = choice.fb;
+fbBox.style.display = 'block';
+document.getElementById('choicesContainer').innerHTML = "";
+
+document.getElementById('nextBtn').style.display = 'block';
+
+// 盲測檢查：若集權或民心歸零，提早崩潰亡國
+if (stats.popularity <= 0 || stats.power <= 0) {
+document.getElementById('nextBtn').innerText = "國政失衡觸發歷史終局，點擊結算";
+document.getElementById('nextBtn').style.backgroundColor = "#cc0000";
+document.getElementById('nextBtn').onclick = endGame;
+} else if (currentEventIndex + 1 >= events.length) {
+document.getElementById('nextBtn').innerText = "四海政務審閱完畢，查看史書考成";
+document.getElementById('nextBtn').onclick = endGame;
+} else {
+document.getElementById('nextBtn').innerText = "准奏，審閱下一密折";
+document.getElementById('nextBtn').onclick = nextEvent;
+}
+}
+
+function nextEvent() {
+currentEventIndex++;
+loadEvent();
+}
+
+function endGame() {
+document.getElementById('gameScreen').classList.remove('active');
+document.getElementById('endScreen').classList.add('active');
+
+document.getElementById('finalPower').innerText = stats.power;
+document.getElementById('finalPopularity').innerText = stats.popularity;
+document.getElementById('finalEfficiency').innerText = stats.efficiency;
+
+// 總分計算
+let totalScore = stats.power + stats.popularity + stats.efficiency;
+let evaluation = "";
+
+// 盲測後的反思判定
+if (stats.popularity <= 0) {
+totalScore = 0;
+evaluation = "【過度專制・引發民變亡國】！你一味追求極端的君主專制集權，瘋狂動用廠衛特務、大興文字獄箝制思想。這雖然讓你的【君主集權】在過程中達到頂峰，卻徹底壓榨了地方、失去了全天下民心。治下百姓忍無可忍，終於爆發了大規模農民起義，王朝覆滅。你透過慘痛的代價證明了：『專制過度會失去民心』的歷史鐵律！";
+} else if (stats.power <= 0) {
+totalScore = 0;
+evaluation = "【權力崩解・反清暗流覆滅】！你處處放任臣下與內閣，甚至縱容欺君行為。你的【君主集權】最終歸零，導致中樞權力徹底癱瘓，法令無法推行。地方官員與結黨朝臣將你完全架空，甚至重蹈了太監干政的悲劇，最終反清反叛暗流四起，江山大權旁落亡國！";
+} else if (stats.power >= 60 && stats.popularity >= 60) {
+evaluation = "【長治久安・千古一帝】！太震撼了！你竟然在沒有任何提示下，自行領悟了帝王的平衡智慧！你既成功運用了明清的君主集權工具（如內閣、軍機處、密摺廷寄）確保了朝政高效運作與中央威權，又懂得在關鍵時刻體恤地方知府的情節，安撫了民心、防止了過度文字獄的摧殘。剛柔並濟、權衡治國，你成功開創了長治久安的盛世王朝！";
+} else if (stats.power >= 65 && stats.popularity < 60) {
+evaluation = "【守成專制・冷酷獨裁之主】！你保住了江山，君主專制集權非常穩固。但你的治世完全建立在高壓恐怖的特務與思想控制之上，民間怨聲載道。雖然沒有即時爆發民變，但這種靠極端壓榨與箝制維持的穩定，長遠而言正在動搖國家根基。";
+} else if (stats.power < 60 && stats.popularity >= 65) {
+evaluation = "【弱勢君主・大權旁落邊緣】！你深得地方百姓和士人的愛戴。可惜你在中樞體制內被視為弱勢皇帝，你過於縱容臣下，導致中央法令在地方執行流於形式，中樞權力正逐漸向內閣官僚或太監傾斜，王朝正面臨極大的大權旁落危機。";
+} else {
+evaluation = "【因循庸碌・維持現狀】！你凡事採取留中不發、中立、不表態的敷衍態度。兩邊雖沒有即時崩潰，但朝政效率低落，國家在你治下發展平庸，未能真正解決明清體制的深層次危機。";
+}
+
+document.getElementById('finalScore').innerText = totalScore;
+document.getElementById('endGameMsg').innerText = `【${pName}】的帝王終局歷史評價：\n${evaluation}`;
+
+// 同步更新至首頁排行
+let table = document.getElementById('startLeaderboard');
+let evalTag = evaluation.split('（')[0].split('！')[0];
+let newRow = `<tr style="color:red; font-weight:bold;"><td>★</td><td>${pName} (剛剛挑戰)</td><td>${totalScore}</td><td>${evalTag}</td></tr>`;
+table.innerHTML = newRow + table.innerHTML;
+}
+
+function restartGame() {
+document.getElementById('endScreen').classList.remove('active');
+document.getElementById('startScreen').classList.add('active');
+document.getElementById('statusBar').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
